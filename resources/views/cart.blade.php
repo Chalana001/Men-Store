@@ -101,7 +101,7 @@
                                 <span id="cart-total" class="font-bold text-red-500 text-lg">${{ number_format($total, 2) }}</span>
                             </li>
                         </ul>
-                        <a href="#" class="block w-full bg-black text-white text-center py-3 uppercase font-bold tracking-wider text-sm hover:bg-gray-800 transition">
+                        <a href="/checkout" class="block w-full bg-black text-white text-center py-3 uppercase font-bold tracking-wider text-sm hover:bg-gray-800 transition">
                             Proceed to checkout
                         </a>
                     </div>
@@ -113,15 +113,14 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // හැම + සහ - බටන් එකකටම event listener එකක් දානවා
+           
             document.querySelectorAll('.qty-btn').forEach(button => {
                 button.addEventListener('click', function() {
                     const action = this.getAttribute('data-action');
-                    const row = this.closest('tr'); // අදාළ පේළිය හොයාගන්නවා
+                    const row = this.closest('tr'); 
                     const input = row.querySelector('.qty-input');
                     let value = parseInt(input.value);
 
-                    // අගය වෙනස් කරනවා
                     if (action === 'increment') {
                         value++;
                     } else if (action === 'decrement' && value > 1) {
@@ -129,28 +128,22 @@
                     }
                     input.value = value;
 
-                    // ගණන් ටික update කරන function එක කෝල් කරනවා
                     updateCartTotals();
                 });
             });
 
             function updateCartTotals() {
                 let subtotal = 0;
-
-                // හැම පේළියක් ගානේම ගිහින් එකතුව හදනවා
                 document.querySelectorAll('.cart-item-row').forEach(row => {
                     const price = parseFloat(row.getAttribute('data-price'));
                     const qty = parseInt(row.querySelector('.qty-input').value);
                     const itemTotal = price * qty;
 
-                    // 1. ඒ පේළියේ Total එක update කරනවා
                     row.querySelector('.item-total').innerText = '$' + itemTotal.toFixed(2);
 
-                    // Subtotal එකට එකතු කරනවා
                     subtotal += itemTotal;
                 });
 
-                // 2. අන්තිමට යට තියෙන Subtotal සහ Total update කරනවා
                 const formattedSubtotal = '$' + subtotal.toFixed(2);
                 document.getElementById('cart-subtotal').innerText = formattedSubtotal;
                 document.getElementById('cart-total').innerText = formattedSubtotal;

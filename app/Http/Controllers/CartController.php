@@ -63,8 +63,7 @@ class CartController extends Controller
 
 
     //AJAX Update
-    public function update(Request $request)
-    {
+    public function update(Request $request){
         $item = CartItem::find($request->id);
         if($item) {
 
@@ -85,8 +84,7 @@ class CartController extends Controller
         return response()->json(['success' => false], 404);
     }
 
-    public function remove($id)
-{
+    public function remove($id){
     $cartItem = CartItem::where('id', $id)->first();
 
     if ($cartItem) {
@@ -96,4 +94,22 @@ class CartController extends Controller
 
     return redirect()->back()->with('error', 'Item not found!');
 }
+
+public function checkout(){
+    $cart = Cart::where('user_id', Auth::id())->with('items.product')->first();
+    
+    if (!$cart || $cart->items->isEmpty()) {
+        return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
+    }
+
+    $cartItems = $cart->items;
+    $subtotal = $cartItems->sum(fn($i) => $i->product->price * $i->quantity);
+
+    return view('checkout', [
+        'cartItems' => $cartItems,
+        'subtotal' => $subtotal,
+        'total' => $subtotal
+    ]);
+}
+
 }
